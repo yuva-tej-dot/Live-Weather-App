@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Modern Live Weather Application with real-time conditions, hourly rainfall breakdown, and 5-day extended forecast.">
+  <title>Live Weather Dashboard</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-clear">
+  <div class="background-blur-circle circle-1"></div>
+  <div class="background-blur-circle circle-2"></div>
+
+  <div class="app-container">
+    <!-- === HEADER === -->
+    <header class="app-header">
+      <div class="logo-group">
+        <div class="logo-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19.5 18 21"/>
+            <path d="M12.5 19.5 13 21"/>
+            <path d="M7.5 19.5 8 21"/>
+            <path d="M16 14a4 4 0 0 0-7.8-1.5A5 5 0 0 0 3 17h16a3.5 3.5 0 0 0 3-3.5c0-1.8-1.3-3.3-3-3.5Z"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>SkyPulse</h1>
+          <span class="logo-subtitle">Live Weather</span>
+        </div>
+      </div>
+
+      <!-- Controls: Search & Unit Toggle -->
+      <div class="header-controls">
+        <form id="search-form" class="search-form" autocomplete="off">
+          <div class="search-input-wrapper">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="city-input" placeholder="Search city (e.g. Tokyo, London)..." required />
+            <button type="submit" class="btn-search" aria-label="Search city">Search</button>
+          </div>
+        </form>
+
+        <button id="location-btn" class="btn-icon" title="Use Current Location" aria-label="Use current location">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="5"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+            <line x1="2" y1="12" x2="5" y2="12"/>
+            <line x1="19" y1="12" x2="22" y2="12"/>
+            <circle cx="12" cy="12" r="7"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+
+        <!-- Temperature Unit Toggle -->
+        <div class="unit-toggle" id="unit-toggle" role="radiogroup" aria-label="Temperature unit">
+          <button class="unit-btn active" id="unit-c" data-unit="C" aria-checked="true">°C</button>
+          <button class="unit-btn" id="unit-f" data-unit="F" aria-checked="false">°F</button>
+        </div>
+
+        <!-- Mode Badge -->
+        <div id="mode-badge" class="mode-badge demo" title="Click to view API settings">
+          <span class="badge-dot"></span>
+          <span class="badge-text" id="badge-status-text">Demo Mode</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Quick Location Chips -->
+    <div class="quick-locations" id="quick-locations">
+      <span class="chips-label">Popular:</span>
+      <button class="chip-btn" data-city="London">London</button>
+      <button class="chip-btn" data-city="Tokyo">Tokyo</button>
+      <button class="chip-btn" data-city="New York">New York</button>
+      <button class="chip-btn" data-city="Paris">Paris</button>
+      <button class="chip-btn" data-city="Sydney">Sydney</button>
+    </div>
+
+    <!-- Error Banner Notification -->
+    <div id="error-banner" class="error-banner hidden" role="alert">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span id="error-message">City not found. Displaying demo fallback data.</span>
+      <button id="close-error" class="close-error-btn">&times;</button>
+    </div>
+
+    <!-- === MAIN WEATHER CONTENT === -->
+    <main class="main-content" id="main-content">
+      
+      <!-- === FARMER LOCATION & FIELD WEATHER SECTION === -->
+      <section class="card farmer-location-card" id="farmer-location-card">
+        <div class="farmer-card-header">
+          <div class="farmer-title-group">
+            <div class="farmer-badge-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="farmer-card-title">Farmer Location & Field Weather</h2>
+              <p class="farmer-card-subtitle">Set your farm location via GPS or search by village/coordinates</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Location Controls Form -->
+        <div class="farmer-controls-wrapper">
+          <form id="farmer-location-form" class="farmer-location-form" autocomplete="off">
+            <div class="farmer-input-group">
+              <input 
+                type="text" 
+                id="farmer-location-input" 
+                class="farmer-input" 
+                placeholder="Type village, city, or coordinates (e.g. 17.3850, 78.4867)..." 
+                aria-label="Enter village, city, or coordinates"
+              />
+              <button type="submit" id="farmer-search-btn" class="farmer-btn btn-farmer-search">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <span>Search Location</span>
+              </button>
+            </div>
+          </form>
+
+          <button id="farmer-use-location-btn" class="farmer-btn btn-use-my-location" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="12" y1="2" x2="12" y2="5"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+              <line x1="2" y1="12" x2="5" y2="12"/>
+              <line x1="19" y1="12" x2="22" y2="12"/>
+              <circle cx="12" cy="12" r="7"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span>Use My Location</span>
+          </button>
+        </div>
+
+        <!-- Inline Geolocation Status Alert (No alert() popups) -->
+        <div id="geolocation-status" class="geolocation-status hidden" role="status" aria-live="polite">
+          <svg id="geo-status-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span id="geo-status-text">Detecting GPS location...</span>
+        </div>
+
+        <!-- Highlighted Selected Location Container -->
+        <div class="selected-location-section" id="selected-location-section">
+          <div class="selected-location-header">
+            <div class="active-badge-title">
+              <span class="active-indicator-dot"></span>
+              <span class="selected-section-label">CURRENTLY ACTIVE LOCATION</span>
+            </div>
+            <span id="location-source-badge" class="source-badge badge-gps">GPS Geolocation</span>
+          </div>
+
+          <div class="selected-location-body">
+            <div class="location-name-box">
+              <span class="location-pin-icon">📍</span>
+              <div class="location-title-wrap">
+                <h3 id="selected-location-name" class="selected-city-display">London</h3>
+                <span id="selected-country-display" class="selected-country-tag">GB</span>
+              </div>
+            </div>
+
+            <!-- Clearly Displayed Coordinates -->
+            <div class="coordinates-card" id="coordinates-card">
+              <div class="coord-item">
+                <span class="coord-title">LATITUDE</span>
+                <span id="coord-lat-val" class="coord-number">51.5074° N</span>
+              </div>
+              <div class="coord-divider"></div>
+              <div class="coord-item">
+                <span class="coord-title">LONGITUDE</span>
+                <span id="coord-lon-val" class="coord-number">0.1278° W</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HERO CARD: CURRENT WEATHER -->
+      <section class="card hero-card" id="hero-card">
+        <div class="hero-header">
+          <div>
+            <div class="location-heading">
+              <h2 id="weather-city">London</h2>
+              <span id="weather-country" class="country-tag">GB</span>
+            </div>
+            <p id="weather-time" class="time-text">Monday, 2:30 PM</p>
+          </div>
+          <span id="weather-condition-tag" class="condition-badge">Partly Cloudy</span>
+        </div>
+
+        <div class="hero-body">
+          <div class="temp-group">
+            <span id="current-temp" class="current-temp">18</span>
+            <span id="current-unit" class="temp-unit">°C</span>
+          </div>
+
+          <div class="weather-illustration" id="weather-icon-container">
+            <!-- Dynamic SVG weather icon injected here -->
+          </div>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-icon humidity-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              </svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Humidity</span>
+              <span id="metric-humidity" class="metric-value">65%</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-icon rain-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 13v8M8 13v8M12 15v8"/>
+                <path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/>
+              </svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Rain Chance</span>
+              <span id="metric-rain" class="metric-value">20%</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-icon wind-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>
+                <path d="M9.6 4.6A2 2 0 1 1 11 8H2"/>
+                <path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+              </svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Wind Speed</span>
+              <span id="metric-wind" class="metric-value">14 km/h</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-icon feels-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+              </svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Feels Like</span>
+              <span id="metric-feels" class="metric-value">17°C</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOURLY RAINFALL & FORECAST SECTION -->
+      <section class="card hourly-card">
+        <div class="card-header">
+          <div class="section-title-group">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <h3>Hourly Forecast & Rainfall</h3>
+          </div>
+          <span class="section-subtitle">Next 8 Hours</span>
+        </div>
+
+        <div class="hourly-scroll-container" id="hourly-forecast-container">
+          <!-- Dynamically populated hourly items -->
+        </div>
+      </section>
+
+      <!-- 5-DAY EXTENDED FORECAST -->
+      <section class="card daily-card">
+        <div class="card-header">
+          <div class="section-title-group">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <h3>5-Day Extended Forecast</h3>
+          </div>
+        </div>
+
+        <div class="daily-forecast-grid" id="daily-forecast-container">
+          <!-- Dynamically populated 5-day items -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>SkyPulse Weather Dashboard &bull; Built with Vanilla JavaScript & REST API Architecture</p>
+    </footer>
+  </div>
+
+  <!-- API KEY MODAL (Optional Dev Settings) -->
+  <div id="api-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>API Integration Settings</h3>
+        <button id="close-modal" class="close-modal-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>By default, SkyPulse runs in <strong>Demo Mode</strong> using realistic mock data.</p>
+        <p>To use live OpenWeatherMap data, enter your free OpenWeatherMap API key below:</p>
+        
+        <div class="input-group">
+          <label for="api-key-input">OpenWeatherMap API Key:</label>
+          <input type="text" id="api-key-input" placeholder="e.g. 4a8e3b2f..." />
+        </div>
+
+        <div class="modal-actions">
+          <button id="clear-key-btn" class="btn-secondary">Clear & Use Demo</button>
+          <button id="save-key-btn" class="btn-primary">Save Key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
